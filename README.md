@@ -80,15 +80,6 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 
 Error correction is chosen automatically — `qrcode(0, level)` picks the smallest version that fits the data, so version numbers are never managed by hand.
 
-## Verification
-
-Two layers of checks back this project:
-
-- **Logic harness** (JavaScriptCore) — confirms generation is deterministic, the UTF-8 override actually changes the output matrix versus Latin-1, all four EC levels produce correct sizes, the overflow error throws and matches the catch pattern, contrast math returns 21.00 for black/white, and module tiling stays strictly increasing across 18 combinations of size × module count × device pixel ratio.
-- **Static wiring check** (Python) — every `getElementById` target exists, every `#id` selector matches real markup, all classes are styled, HTML tags balance, both themes define the same token set, and every `var()` resolves.
-
-Live browser testing has **not** been run — the desktop browser was unavailable during development. Layout and interaction should be spot-checked before relying on this.
-
 ## Credits
 
 QR encoding by [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase, licensed under the [MIT License](https://opensource.org/licenses/MIT). Vendored unmodified in `vendor/qrcode.min.js`.
