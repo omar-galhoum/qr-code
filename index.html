@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
 <title>QR Code Generator</title>
 <script>
   // Applied before first paint so the page never flashes the wrong theme.
@@ -18,166 +19,162 @@
 </head>
 <body>
 
-<header class="site-header">
-  <div class="brand">
-    <span class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-        <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-        <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+<div class="shell">
+  <header class="site-header">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+           stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
         <path d="M14 14h3v3h-3zM20 14h1M14 20h3M20 17v4"></path>
       </svg>
-    </span>
-    <div class="brand-text">
-      <h1>QR Code Generator</h1>
-      <p>Type anything, watch it become a code.</p>
-    </div>
-  </div>
-
-  <button type="button" id="themeToggle" class="theme-toggle" aria-label="Switch to dark mode">
-    <svg class="icon icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="4"></circle>
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
-    </svg>
-    <svg class="icon icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-    </svg>
-  </button>
-</header>
-
-<main class="layout">
-
-  <!-- ============ Controls ============ -->
-  <section class="panel controls" aria-label="QR code settings">
-    <div class="field">
-      <div class="field-head">
-        <label for="qrText">Content</label>
-        <span class="counter" id="charCount">0</span>
+      <div class="brand-text">
+        <h1>QR Code Generator</h1>
+        <p>Text or URL to scannable PNG</p>
       </div>
-      <textarea id="qrText" rows="4" spellcheck="false"
-        placeholder="https://example.com — or any text you like"></textarea>
     </div>
 
-    <div class="field">
-      <div class="field-head">
-        <label for="qrSize">Size</label>
-        <output for="qrSize" id="sizeValue">320 px</output>
+    <button type="button" id="themeToggle" class="theme-toggle" aria-label="Switch to dark mode">
+      <svg class="icon icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+           stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+      </svg>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+           stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </header>
+
+  <main class="layout">
+
+    <!-- ============ Controls ============ -->
+    <section class="panel controls" aria-label="QR code settings">
+      <div class="field">
+        <div class="field-head">
+          <label for="qrText">Content</label>
+          <span class="mono-meta" id="charCount">0</span>
+        </div>
+        <textarea id="qrText" rows="4" spellcheck="false"
+          placeholder="https://example.com"></textarea>
       </div>
-      <input type="range" id="qrSize" min="128" max="1024" step="8" value="320">
-      <div class="range-legend" aria-hidden="true"><span>128</span><span>1024</span></div>
-    </div>
 
-    <div class="field">
-      <label for="ecLevel">Error correction</label>
-      <select id="ecLevel">
-        <option value="L">L — compact, ~7% recoverable</option>
-        <option value="M" selected>M — balanced, ~15% recoverable</option>
-        <option value="Q">Q — robust, ~25% recoverable</option>
-        <option value="H">H — most durable, ~30% recoverable</option>
-      </select>
-      <p class="hint">Higher levels survive smudges and damage, but hold less text.</p>
-    </div>
+      <div class="field">
+        <div class="field-head">
+          <label for="qrSize">Size</label>
+          <output for="qrSize" id="sizeValue" class="mono-meta">320 px</output>
+        </div>
+        <input type="range" id="qrSize" min="128" max="1024" step="8" value="320">
+        <div class="range-legend mono-meta" aria-hidden="true"><span>128</span><span>1024</span></div>
+      </div>
 
-    <div class="field">
-      <span class="field-label" id="colorsLabel">Colors</span>
-      <div class="color-row" role="group" aria-labelledby="colorsLabel">
-        <div class="color-control">
-          <label for="fgColor">Foreground</label>
-          <div class="color-input-wrap">
-            <input type="color" id="fgColor" value="#101418">
-            <input type="text" id="fgHex" value="#101418" maxlength="7" spellcheck="false"
-                   aria-label="Foreground hex value">
+      <div class="field">
+        <label for="ecLevel">Error correction</label>
+        <div class="select-wrap">
+          <select id="ecLevel">
+            <option value="L">L — compact (~7% recoverable)</option>
+            <option value="M" selected>M — balanced (~15% recoverable)</option>
+            <option value="Q">Q — robust (~25% recoverable)</option>
+            <option value="H">H — durable (~30% recoverable)</option>
+          </select>
+          <svg class="select-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+               stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </div>
+        <p class="hint">Higher levels resist damage but hold less text</p>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <span class="field-label" id="colorsLabel">Colors</span>
+          <button type="button" id="resetBtn" class="btn-inline">Reset</button>
+        </div>
+        <div class="color-row" role="group" aria-labelledby="colorsLabel">
+          <div class="color-control">
+            <label for="fgColor" class="sub-label">Foreground</label>
+            <div class="color-input-wrap">
+              <input type="color" id="fgColor" value="#101418">
+              <input type="text" id="fgHex" value="#101418" maxlength="7" spellcheck="false"
+                     aria-label="Foreground hex value">
+            </div>
+          </div>
+          <div class="color-control">
+            <label for="bgColor" class="sub-label">Background</label>
+            <div class="color-input-wrap">
+              <input type="color" id="bgColor" value="#ffffff">
+              <input type="text" id="bgHex" value="#ffffff" maxlength="7" spellcheck="false"
+                     aria-label="Background hex value">
+            </div>
           </div>
         </div>
-        <div class="color-control">
-          <label for="bgColor">Background</label>
-          <div class="color-input-wrap">
-            <input type="color" id="bgColor" value="#ffffff">
-            <input type="text" id="bgHex" value="#ffffff" maxlength="7" spellcheck="false"
-                   aria-label="Background hex value">
-          </div>
+        <div class="contrast-row" id="contrastRow">
+          <span class="contrast-note" id="contrastHint">Good contrast — ready to scan</span>
+          <span class="mono-meta contrast-ratio" id="contrastRatio">18.5:1</span>
         </div>
       </div>
-      <p class="hint" id="contrastHint">Keep plenty of contrast between the two, or cameras won't read it.</p>
-    </div>
 
-    <div class="actions">
-      <button type="button" id="downloadBtn" class="btn btn-primary" disabled>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path>
-        </svg>
-        Download PNG
-      </button>
-      <button type="button" id="copyBtn" class="btn btn-ghost" disabled>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-        </svg>
-        Copy
-      </button>
-      <button type="button" id="resetBtn" class="btn btn-text">Reset colors</button>
-    </div>
-  </section>
-
-  <!-- ============ Preview ============ -->
-  <section class="panel preview" aria-label="QR code preview">
-    <div class="panel-title">
-      <span>Preview</span>
-      <span class="badge" id="metaBadge" hidden></span>
-    </div>
-
-    <div class="stage" id="stage">
-      <div class="placeholder" id="placeholder">
-        <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-          <path d="M14 14h3v3h-3zM20 14h1M14 20h3M20 17v4"></path>
-        </svg>
-        <p>Start typing to generate your code</p>
+      <div class="actions">
+        <button type="button" id="downloadBtn" class="btn btn-primary" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path>
+          </svg>
+          Download PNG
+        </button>
+        <button type="button" id="copyBtn" class="btn btn-secondary" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          Copy
+        </button>
       </div>
-      <canvas id="qrCanvas" role="img" aria-label="Generated QR code" hidden></canvas>
-    </div>
+    </section>
 
-    <p class="status" id="status" role="status" aria-live="polite"></p>
-  </section>
+    <!-- ============ Preview ============ -->
+    <section class="panel preview" aria-label="QR code preview">
+      <div class="panel-head">
+        <span class="panel-title">Preview</span>
+        <span class="mono-meta" id="metaBadge" hidden></span>
+      </div>
 
-</main>
+      <div class="stage" id="stage">
+        <div class="proof-frame" id="proofFrame">
+          <span class="crop crop-tl" aria-hidden="true"></span>
+          <span class="crop crop-tr" aria-hidden="true"></span>
+          <span class="crop crop-bl" aria-hidden="true"></span>
+          <span class="crop crop-br" aria-hidden="true"></span>
 
-<footer class="site-footer">
-  <p>Built by Bassam &amp; Omar — plain HTML, CSS &amp; JS. QR encoding by
-    <a href="https://github.com/kazuhikoarase/qrcode-generator" rel="noopener noreferrer" target="_blank">qrcode-generator</a>.
-  </p>
+          <div class="placeholder" id="placeholder">
+            <p>Enter text or a URL to preview</p>
+          </div>
+          <canvas id="qrCanvas" role="img" aria-label="Generated QR code" hidden></canvas>
+        </div>
+      </div>
 
-  <nav class="footer-links" aria-label="Project and author links">
-    <a href="https://github.com/omar-galhoum/qr-code" rel="noopener noreferrer" target="_blank">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
-        <path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.57.1.78-.25.78-.55v-2.1c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .3.2.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"></path>
-      </svg>
-      GitHub repo
-    </a>
-    <a href="https://bassamalaraby.me" rel="noopener noreferrer" target="_blank">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9"></circle>
-        <path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"></path>
-      </svg>
-      bassamalaraby.me
-    </a>
-    <a href="https://github.com/omar-galhoum" rel="noopener noreferrer" target="_blank">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
-        <path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.57.1.78-.25.78-.55v-2.1c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .3.2.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"></path>
-      </svg>
-      Omar Galhoum
-    </a>
-  </nav>
-</footer>
+      <div class="preview-footer">
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>Built by Bassam &amp; Omar — plain HTML, CSS &amp; JS, encoded offline by
+      <a href="https://github.com/kazuhikoarase/qrcode-generator" rel="noopener noreferrer" target="_blank">qrcode-generator</a>
+    </p>
+
+    <nav class="footer-links" aria-label="Project and author links">
+      <a href="https://github.com/omar-galhoum/qr-code" rel="noopener noreferrer" target="_blank">GitHub repo</a>
+      <a href="https://bassamalaraby.me" rel="noopener noreferrer" target="_blank">bassamalaraby.me</a>
+      <a href="https://github.com/omar-galhoum" rel="noopener noreferrer" target="_blank">Omar Galhoum</a>
+    </nav>
+  </footer>
+</div>
 
 <script src="vendor/qrcode.min.js"></script>
 <script src="script.js"></script>

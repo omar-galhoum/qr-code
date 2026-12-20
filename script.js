@@ -23,7 +23,9 @@
     fgHex: document.getElementById('fgHex'),
     bgColor: document.getElementById('bgColor'),
     bgHex: document.getElementById('bgHex'),
+    contrastRow: document.getElementById('contrastRow'),
     contrastHint: document.getElementById('contrastHint'),
+    contrastRatio: document.getElementById('contrastRatio'),
     download: document.getElementById('downloadBtn'),
     copy: document.getElementById('copyBtn'),
     reset: document.getElementById('resetBtn'),
@@ -43,9 +45,11 @@
      Theme
      ============================================================ */
 
-  function applyTheme(theme) {
+  function applyTheme(theme, persist) {
     el.html.setAttribute('data-theme', theme);
-    try { localStorage.setItem('qr-theme', theme); } catch (e) {}
+    if (persist) {
+      try { localStorage.setItem('qr-theme', theme); } catch (e) {}
+    }
     el.themeToggle.setAttribute(
       'aria-label',
       theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
@@ -53,10 +57,24 @@
   }
 
   el.themeToggle.addEventListener('click', function () {
-    applyTheme(el.html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    applyTheme(el.html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
   });
 
-  applyTheme(el.html.getAttribute('data-theme') || 'light');
+  if (window.matchMedia) {
+    var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    var onSystemChange = function (e) {
+      var stored = null;
+      try { stored = localStorage.getItem('qr-theme'); } catch (err) {}
+      if (!stored) applyTheme(e.matches ? 'dark' : 'light', false);
+    };
+    if (darkQuery.addEventListener) {
+      darkQuery.addEventListener('change', onSystemChange);
+    } else if (darkQuery.addListener) {
+      darkQuery.addListener(onSystemChange);
+    }
+  }
+
+  applyTheme(el.html.getAttribute('data-theme') || 'light', false);
 
   /* ============================================================
      Status messages
@@ -114,19 +132,25 @@
     if (!fg || !bg) return;
 
     var ratio = contrastRatio(fg, bg);
+    el.contrastRatio.textContent = ratio.toFixed(1) + ':1';
+    el.contrastRow.classList.remove('is-ok', 'is-moderate', 'is-warning');
+
     if (ratio < 3) {
-      el.contrastHint.textContent =
-        'Very low contrast (' + ratio.toFixed(1) + ':1) — this code probably won\'t scan.';
-      el.contrastHint.classList.add('is-warning');
+      el.contrastHint.textContent = 'Low contrast — may not scan';
+      el.contrastRow.classList.add('is-warning');
     } else if (ratio < 4.5) {
-      el.contrastHint.textContent =
-        'Moderate contrast (' + ratio.toFixed(1) + ':1) — test a scan before printing.';
-      el.contrastHint.classList.remove('is-warning');
+      el.contrastHint.textContent = 'Moderate contrast — test before printing';
+      el.contrastRow.classList.add('is-moderate');
     } else {
-      el.contrastHint.textContent =
-        'Good contrast (' + ratio.toFixed(1) + ':1). Keep it above 3:1 to stay scannable.';
-      el.contrastHint.classList.remove('is-warning');
+      el.contrastHint.textContent = 'Good contrast — ready to scan';
+      el.contrastRow.classList.add('is-ok');
     }
+  }
+
+  function syncSliderProgress() {
+    el.size.style.setProperty('--attr-min', el.size.min || 128);
+    el.size.style.setProperty('--attr-max', el.size.max || 1024);
+    el.size.style.setProperty('--control-value', el.size.value);
   }
 
   /* ============================================================
@@ -194,6 +218,7 @@
   function render() {
     var size = parseInt(el.size.value, 10);
     el.sizeValue.textContent = size + ' px';
+    syncSliderProgress();
     // Count code points, not UTF-16 units, so an emoji reads as 1.
     el.charCount.textContent = Array.from(el.text.value).length;
     updateContrastHint();
@@ -230,8 +255,8 @@
   function showCapacityError(err) {
     var message = String(err && err.message || err);
     var friendly = /code length overflow/i.test(message)
-      ? 'Too much text for this error level. Shorten it, or drop error correction to L.'
-      : 'Couldn\'t generate that code: ' + message;
+      ? 'Too much text for this level — shorten it or switch to L'
+      : 'Couldn\'t generate code: ' + message;
 
     el.canvas.hidden = true;
     el.placeholder.hidden = false;
@@ -292,7 +317,7 @@
     el.bgColor.value = DEFAULT_BG;
     el.bgHex.value = DEFAULT_BG;
     render();
-    setStatus('Colors reset.', 'success');
+    setStatus('Colors reset', 'success');
   });
 
   /* ============================================================
@@ -333,7 +358,7 @@
     if (el.copy.disabled) return;
 
     if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) {
-      setStatus('Copying images isn\'t supported in this browser — use Download PNG.', 'error');
+      setStatus('Image copy isn\'t supported here — use Download PNG', 'error');
       return;
     }
 
@@ -342,16 +367,16 @@
     try {
       item = new ClipboardItem({ 'image/png': toBlob() });
     } catch (err) {
-      setStatus('Copying images isn\'t supported in this browser — use Download PNG.', 'error');
+      setStatus('Image copy isn\'t supported here — use Download PNG', 'error');
       return;
     }
 
     navigator.clipboard.write([item]).then(function () {
-      setStatus('Copied to clipboard.', 'success');
+      setStatus('Copied to clipboard', 'success');
     }).catch(function (err) {
       setStatus(
         err && err.name === 'NotAllowedError'
-          ? 'Clipboard access was blocked — allow it in your browser settings.'
+          ? 'Clipboard access blocked — allow it in browser settings'
           : 'Copy failed: ' + (err && err.message || err),
         'error'
       );
